@@ -34,6 +34,9 @@ function App() {
   const usernameRef = useRef(username);
   const targetUserRef = useRef(targetUser);
 
+
+  const WS_BASE_URL = import.meta.env.VITE_WS_URL;
+
   //Without this, WebSocket would use stale values for username or target (causing missing messages).
   useEffect(() => {
     usernameRef.current = username;
@@ -46,7 +49,7 @@ function App() {
   useEffect(() => {
     if (ws.current) return;
 
-    const socket = new WebSocket("ws://localhost:8080");
+    const socket = new WebSocket(`wss://${WS_BASE_URL}`);
     ws.current = socket;
 
     socket.onopen = () => console.log("✅ Connected to server");
