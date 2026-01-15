@@ -26,7 +26,9 @@
 
 .join-container {
   margin: auto;
-  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  padding: 48px;
   border-radius: 8px;
   background: white;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
@@ -45,7 +47,6 @@
   border-radius: 6px;
   border: 1px solid #ccc;
   margin-bottom: 10px;
-  width: 100%;
 }
 
 .join-btn {
