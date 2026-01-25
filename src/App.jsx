@@ -2,13 +2,13 @@ import React, { useEffect, useRef, useState, useContext } from "react";
 import Login from "./components/Login";
 import LoginContext from "./contexts/LoginContext";
 import { listenForAuthChanges, logoutUser } from "./config/googleLogin";
-import "./App.css"
+import "./App.css";
 
 function App() {
   const ws = useRef(null);
 
   // getting user from loggin in usin google sign in
-  const { user,setUser} = useContext(LoginContext);
+  const { user, setUser } = useContext(LoginContext);
 
   // ✅ Subscribe to Firebase auth changes
   useEffect(() => {
@@ -34,7 +34,6 @@ function App() {
   const usernameRef = useRef(username);
   const targetUserRef = useRef(targetUser);
 
-
   const WS_BASE_URL = import.meta.env.VITE_WS_URL;
 
   //Without this, WebSocket would use stale values for username or target (causing missing messages).
@@ -48,8 +47,8 @@ function App() {
 
   useEffect(() => {
     if (ws.current) return;
-
-    const socket = new WebSocket(`wss://${WS_BASE_URL}`);
+    const protocol = import.meta.env.MODE === "production" ? "wss" : "ws";
+    const socket = new WebSocket(`${protocol}://${WS_BASE_URL}`);
     ws.current = socket;
 
     socket.onopen = () => console.log("✅ Connected to server");
@@ -101,7 +100,7 @@ function App() {
     setTargetUser(user);
     setMessages([]);
     ws.current.send(
-      JSON.stringify({ type: "joinChat", user: username, target: user })
+      JSON.stringify({ type: "joinChat", user: username, target: user }),
     );
   };
 
@@ -129,102 +128,101 @@ function App() {
   return (
     <>
       {user ? (
-            <div className="chat-container">
-            <button onClick={logoutUser} className="logout-btn">
-              Logout
-            </button>
-      
-            {!connected ? (
-              <div className="join-container">
-                <h2>Your Chit-Chat Name</h2>
-                <input
-                  value={inputName}
-                  onChange={(e) => setInputName(e.target.value)}
-                  placeholder="Your name"
-                  className="name-input"
-                />
-                <button onClick={handleJoin} className="join-btn">
-                  Join Chat
-                </button>
+        <div className="chat-container">
+          <button onClick={logoutUser} className="logout-btn">
+            Logout
+          </button>
+
+          {!connected ? (
+            <div className="join-container">
+              <h2>Your Chit-Chat Name</h2>
+              <input
+                value={inputName}
+                onChange={(e) => setInputName(e.target.value)}
+                placeholder="Your name"
+                className="name-input"
+              />
+              <button onClick={handleJoin} className="join-btn">
+                Join Chat
+              </button>
+            </div>
+          ) : (
+            <>
+              {/* Sidebar */}
+              <div className="sidebar">
+                <h3 className="sidebar-title">👥 Online Users</h3>
+                {onlineUsers.length === 0 && (
+                  <p className="no-users">No other users online.</p>
+                )}
+                <ul className="user-list">
+                  {onlineUsers.map((user) => (
+                    <li
+                      key={user}
+                      onClick={() => handleSelectUser(user)}
+                      className={`user-item ${
+                        user === targetUser ? "active" : ""
+                      }`}
+                    >
+                      <span>{user}</span>
+                      {unread[user] && unread[user] > 0 && (
+                        <span className="unread-badge">{unread[user]}</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
               </div>
-            ) : (
-              <>
-                {/* Sidebar */}
-                <div className="sidebar">
-                  <h3 className="sidebar-title">👥 Online Users</h3>
-                  {onlineUsers.length === 0 && (
-                    <p className="no-users">No other users online.</p>
-                  )}
-                  <ul className="user-list">
-                    {onlineUsers.map((user) => (
-                      <li
-                        key={user}
-                        onClick={() => handleSelectUser(user)}
-                        className={`user-item ${
-                          user === targetUser ? "active" : ""
-                        }`}
-                      >
-                        <span>{user}</span>
-                        {unread[user] && unread[user] > 0 && (
-                          <span className="unread-badge">{unread[user]}</span>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-      
-                {/* Main Chat Area */}
-                <div className="chat-main">
-                  {targetUser ? (
-                    <>
-                      <h2>
-                        💬 Chatting with{" "}
-                        <span className="target-user">{targetUser}</span>
-                      </h2>
-      
-                      <div className="message-box">
-                        {messages.length === 0 ? (
-                          <p className="no-messages">No messages yet...</p>
-                        ) : (
-                          messages.map((msg, i) => (
-                            <div
-                              key={i}
-                              className={`message ${
-                                msg.user === username ? "sent" : "received"
-                              }`}
-                            >
-                              <strong>
-                                {msg.user === username ? "You" : msg.user}:
-                              </strong>{" "}
-                              <span>{msg.text}</span>
-                            </div>
-                          ))
-                        )}
-                      </div>
-      
-                      <div className="message-input-area">
-                        <input
-                          value={input}
-                          onChange={(e) => setInput(e.target.value)}
-                          onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-                          placeholder="Type message..."
-                          className="message-input"
-                        />
-                        <button onClick={sendMessage} className="send-btn">
-                          Send
-                        </button>
-                      </div>
-                    </>
-                  ) : (
-                    <div className="no-chat-selected">
-                      Select a user to start chatting 👈
+
+              {/* Main Chat Area */}
+              <div className="chat-main">
+                {targetUser ? (
+                  <>
+                    <h2>
+                      💬 Chatting with{" "}
+                      <span className="target-user">{targetUser}</span>
+                    </h2>
+
+                    <div className="message-box">
+                      {messages.length === 0 ? (
+                        <p className="no-messages">No messages yet...</p>
+                      ) : (
+                        messages.map((msg, i) => (
+                          <div
+                            key={i}
+                            className={`message ${
+                              msg.user === username ? "sent" : "received"
+                            }`}
+                          >
+                            <strong>
+                              {msg.user === username ? "You" : msg.user}:
+                            </strong>{" "}
+                            <span>{msg.text}</span>
+                          </div>
+                        ))
+                      )}
                     </div>
-                  )}
-                </div>
-              </>
-            )}
-          </div>
-      
+
+                    <div className="message-input-area">
+                      <input
+                        value={input}
+                        onChange={(e) => setInput(e.target.value)}
+                        onKeyDown={(e) => e.key === "Enter" && sendMessage()}
+                        placeholder="Type message..."
+                        className="message-input"
+                      />
+                      <button onClick={sendMessage} className="send-btn">
+                        Send
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <div className="no-chat-selected">
+                    Select a user to start chatting 👈
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </div>
       ) : (
         <Login />
       )}
